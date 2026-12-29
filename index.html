@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShieldScore — Website Security Score</title>
+<meta name="description" content="Free website security score checker. 14 live checks, grade, fix code, badge and report.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 90 20v30c0 25-18 38-40 45C28 88 10 75 10 50V20z' fill='%230ea5a4'/%3E%3Cpath d='M32 50l13 13 24-26' stroke='white' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#071426;--ink2:#0b1f3a;--card:#0e2748;--line:#1d3d66;--teal:#14b8a6;--teal2:#2dd4bf;--amber:#f59e0b;--red:#f87171;--green:#34d399;--txt:#e8f1fb;--mut:#9db4cf;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#134e4a55,transparent),radial-gradient(700px 420px at -10% 20%,#1e3a8a44,transparent),var(--ink);color:var(--txt);min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;align-items:center;gap:12px;padding:10px 0 4px}
+.logo{width:46px;height:46px;flex:none}
+.brand{font-size:24px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--teal2)}
+.tag{color:var(--mut);font-size:13px}
+.hero{padding:34px 0 8px;text-align:left}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;font-weight:850}
+.hero h1 em{font-style:normal;color:var(--teal2)}
+.hero p{color:var(--mut);margin-top:12px;font-size:16px;max-width:640px;line-height:1.55}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:13px;color:var(--mut)}
+.stat b{color:var(--txt);font-size:17px;display:block}
+.panel{background:linear-gradient(180deg,#0d2444,#0a1c36);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:0 18px 40px #0006}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0a1c36;color:var(--mut);font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
+.tab.on{background:var(--teal);color:#04211d;border-color:var(--teal)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:200px;padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:#06172c;color:var(--txt);font-size:16px;outline:none}
+input:focus{border-color:var(--teal2)}
+.btn{padding:15px 22px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--teal),#0d9488);color:#fff;font-weight:800;font-size:16px;cursor:pointer;min-height:52px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:#0a1c36;border:1px solid var(--line);color:var(--txt);font-weight:700}
+.btn.small{padding:10px 14px;font-size:14px;min-height:44px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#0a1c36;color:var(--mut);cursor:pointer;font-size:13px;min-height:38px}
+.chip:hover{color:var(--txt);border-color:var(--teal)}
+.note{color:var(--mut);font-size:13px;margin-top:12px;line-height:1.5}
+.err{color:var(--red);margin-top:10px;font-weight:600;display:none}
+#result{display:none}
+.scoregrid{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:center}
+@media(max-width:640px){.scoregrid{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.dial{position:relative;width:210px;height:210px}
+.dial svg{transform:rotate(-90deg)}
+.dial .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial .num b{font-size:56px;line-height:1}
+.dial .num small{color:var(--mut)}
+.grade{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:800;background:#134e4a;color:var(--teal2);margin:8px 0}
+.site{font-size:20px;font-weight:800;word-break:break-all}
+.bar{margin:10px 0;text-align:left}
+.bar label{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:5px}
+.track{height:10px;background:#06172c;border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .8s}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+h2{font-size:20px;margin:6px 0 12px}
+.fix{display:flex;gap:12px;align-items:flex-start;background:#2a1608;border:1px solid #7c4a12;border-radius:14px;padding:13px 15px;margin:9px 0}
+.fix .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--amber);color:#241300;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fix small{color:#fcd9a0;display:block;margin-top:2px;line-height:1.45}
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.check{border:1px solid var(--line);border-left:6px solid var(--mut);border-radius:14px;padding:14px 16px;margin:10px 0;background:#0a1e3a}
+.check.pass{border-left-color:var(--green)}.check.fail{border-left-color:var(--red)}.check.warn{border-left-color:var(--amber)}
+.check .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.check b{font-size:16px}
+.pill{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px}
+.pill.pass{background:#064e3b;color:#6ee7b7}.pill.fail{background:#5b1a1a;color:#fca5a5}.pill.warn{background:#5b3a08;color:#fcd34d}.pill.unknown{background:#24344d;color:var(--mut)}
+.check p{color:var(--mut);font-size:14px;line-height:1.55;margin-top:6px}
+.check .val{color:var(--teal2);word-break:break-all;font-size:13px}
+pre{background:#04101f;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:10px;overflow-x:auto;font-size:13px;color:#a7f3d0;white-space:pre-wrap;word-break:break-word}
+.copy{margin-top:8px}
+.hist{display:flex;gap:8px;flex-wrap:wrap}
+.hist button{padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#0a1c36;color:var(--txt);cursor:pointer;min-height:40px}
+.badgebox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.spin{display:none;text-align:center;padding:26px;color:var(--mut)}
+.spin .ring{width:52px;height:52px;border:5px solid var(--line);border-top-color:var(--teal2);border-radius:50%;margin:0 auto 12px;animation:s 0.9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin .ring{animation:none}.fill{transition:none}}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:26px 10px;line-height:1.6}
+@media print{body{background:#fff;color:#111}.panel{box-shadow:none;background:#fff;border-color:#ccc}.tabs,.actions,.filters,.chips,header .tag,footer,.copy{display:none!important}.check,.fix{background:#fff}.check p{color:#333}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg class="logo" viewBox="0 0 100 100"><path d="M50 5 90 20v30c0 25-18 38-40 45C28 88 10 75 10 50V20z" fill="#0ea5a4"/><path d="M32 50l13 13 24-26" stroke="white" stroke-width="9" fill="none" stroke-linecap="round"/></svg>
+<div><div class="brand">Shield<span>Score</span></div><div class="tag">Website Security Score Checker</div></div>
+</header>
+
+<section class="hero">
+<h1>Apni website kitni <em>secure</em> hai?<br>10 second me pata karo.</h1>
+<p>URL daalo — 14 live security checks honge: security headers, HTTPS, email protection (SPF/DMARC) aur DNS. Score, grade aur ready fix code milega.</p>
+<div class="stats">
+<div class="stat"><b>14</b>live checks</div>
+<div class="stat"><b>A+ – F</b>grade</div>
+<div class="stat"><b>Free</b>no signup</div>
+<div class="stat"><b>Badge</b>site par lagao</div>
+</div>
+</section>
+
+<section class="panel">
+<div class="tabs">
+<button class="tab on" id="tabSingle" onclick="setMode('single')">Single Site</button>
+<button class="tab" id="tabCompare" onclick="setMode('compare')">2 Site Compare</button>
+</div>
+<div class="row">
+<input type="text" id="url1" placeholder="example.com" autocomplete="off" inputmode="url">
+<input type="text" id="url2" placeholder="dusri site.com" autocomplete="off" inputmode="url" style="display:none">
+<button class="btn" id="scanBtn" onclick="startScan()">🛡️ Scan Karo</button>
+</div>
+<div class="chips">
+<span style="color:var(--mut);font-size:13px;padding-top:9px">Try:</span>
+<button class="chip" onclick="trySite('google.com')">google.com</button>
+<button class="chip" onclick="trySite('github.com')">github.com</button>
+<button class="chip" onclick="trySite('example.com')">example.com</button>
+</div>
+<div class="err" id="err"></div>
+<p class="note">Sirf public website check hoti hai. Password/token wala URL mat daalo — sirf domain use hota hai, kuch store nahi hota (history sirf tumhare browser me).</p>
+<div class="spin" id="spin"><div class="ring"></div><div id="spinTxt">Scan chal raha hai…</div></div>
+</section>
+
+<section id="result">
+<div class="panel">
+<div class="scoregrid">
+<div class="dial">
+<svg width="210" height="210" viewBox="0 0 210 210"><circle cx="105" cy="105" r="92" fill="none" stroke="#1d3d66" stroke-width="16"/><circle id="dialArc" cx="105" cy="105" r="92" fill="none" stroke="#14b8a6" stroke-width="16" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578" style="transition:stroke-dashoffset 1s"/></svg>
+<div class="num"><b id="scoreNum">0</b><small>/ 100</small></div>
+</div>
+<div>
+<div class="site" id="siteName"></div>
+<div class="grade" id="gradePill"></div>
+<div id="verdict" style="color:var(--mut);line-height:1.55"></div>
+<div id="catBars" style="margin-top:14px"></div>
+</div>
+</div>
+<div class="actions">
+<button class="btn small" onclick="window.print()">📄 Report / PDF</button>
+<button class="btn small ghost" onclick="copySummary()">📋 Summary Copy</button>
+<button class="btn small ghost" onclick="shareWA()">💬 WhatsApp Share</button>
+<button class="btn small ghost" onclick="document.getElementById('url1').focus();window.scrollTo({top:0,behavior:'smooth'})">🔄 Naya Scan</button>
+</div>
+</div>
+
+<div class="panel" id="comparePanel" style="display:none"><h2>⚖️ Compare Result</h2><div id="compareBody"></div></div>
+
+<div class="panel"><h2>🔥 Pehle Ye Fix Karo</h2><div id="fixFirst"></div></div>
+
+<div class="panel">
+<h2>🏅 Security Badge</h2>
+<div class="badgebox"><div id="badgePrev"></div>
+<div class="actions" style="margin:0">
+<button class="btn small" onclick="downloadBadge('svg')">SVG Download</button>
+<button class="btn small ghost" onclick="downloadBadge('png')">PNG Download</button>
+<button class="btn small ghost" onclick="copyEmbed()">Embed Code Copy</button>
+</div></div>
+</div>
+
+<div class="panel">
+<h2>🔍 Saare Checks</h2>
+<div class="filters">
+<button class="chip" onclick="filterChecks('all',this)">Sab</button>
+<button class="chip" onclick="filterChecks('bad',this)">Sirf Kamiya</button>
+<button class="chip" onclick="filterChecks('pass',this)">Sirf Pass</button>
+</div>
+<div id="checks"></div>
+</div>
+</section>
+
+<section class="panel" id="histPanel" style="display:none">
+<h2>🕘 Recent Scans</h2><div class="hist" id="hist"></div>
+</section>
+
+<footer>ShieldScore — hackathon project by Kuldeep.<br>Ye score public headers/DNS par based hai, full penetration test nahi hai. Headers data: HackerTarget free API (daily limit ho sakti hai), DNS: Google Public DNS.</footer>
+</div>
+
+<script>
+"use strict";
+let mode="single", last=null, last2=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function setMode(m){mode=m;$("tabSingle").classList.toggle("on",m==="single");$("tabCompare").classList.toggle("on",m==="compare");$("url2").style.display=m==="compare"?"":"none";}
+function trySite(d){$("url1").value=d;startScan();}
+function cleanDomain(raw){
+  let s=String(raw||"").trim().toLowerCase();
+  if(!s) return null;
+  if(!/^https?:\/\//.test(s)) s="https://"+s;
+  let u; try{u=new URL(s);}catch(e){return null;}
+  const h=u.hostname;
+  if(!h||h==="localhost"||/^\d+\.\d+\.\d+\.\d+$/.test(h)||h.endsWith(".local")||!h.includes(".")) return null;
+  return h;
+}
+async function fetchText(url,ms){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||15000);
+  try{const r=await fetch(url,{signal:c.signal});return await r.text();}finally{clearTimeout(t);}
+}
+async function fetchJSON(url,ms){const t=await fetchText(url,ms);return JSON.parse(t);}
+
+function parseHeaders(text){
+  // HackerTarget returns redirect blocks; take the LAST HTTP block
+  const blocks=text.split(/\r?\n\r?\n/).filter(b=>/^HTTP\//.test(b.trim()));
+  const lastBlock=blocks.length?blocks[blocks.length-1]:text;
+  const lines=lastBlock.split(/\r?\n/);const h={};let status="";
+  lines.forEach((ln,i)=>{
+    if(i===0){status=ln.trim();return;}
+    const j=ln.indexOf(":");if(j>0){const k=ln.slice(0,j).trim().toLowerCase();const v=ln.slice(j+1).trim();h[k]=h[k]?h[k]+"; "+v:v;}
+  });
+  return {h,status,raw:text};
+}
+async function dns(name,type){
+  try{return await fetchJSON("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type,12000);}
+  catch(e){return null;}
+}
+function txtAnswers(j){return (j&&j.Answer?j.Answer:[]).map(a=>String(a.data||"").replace(/^"|"$/g,""));}
+
+const DEFS=[
+ {id:"https",cat:"Headers",name:"HTTPS (SSL)",w:12},
+ {id:"hsts",cat:"Headers",name:"HSTS",w:10},
+ {id:"csp",cat:"Headers",name:"Content-Security-Policy",w:12},
+ {id:"xframe",cat:"Headers",name:"Clickjacking Protection (X-Frame)",w:8},
+ {id:"nosniff",cat:"Headers",name:"X-Content-Type-Options",w:6},
+ {id:"referrer",cat:"Headers",name:"Referrer-Policy",w:5},
+ {id:"permissions",cat:"Headers",name:"Permissions-Policy",w:5},
+ {id:"coop",cat:"Headers",name:"COOP / CORP Isolation",w:5},
+ {id:"server",cat:"Headers",name:"Server Version Leak",w:4},
+ {id:"cookie",cat:"Headers",name:"Cookie Flags",w:6},
+ {id:"spf",cat:"Email",name:"SPF Record",w:8},
+ {id:"dmarc",cat:"Email",name:"DMARC Record",w:9},
+ {id:"caa",cat:"DNS",name:"CAA Record",w:5},
+ {id:"dnssec",cat:"DNS",name:"DNSSEC",w:5}
+];
+const FIX={
+ https:"Site ko HTTPS par chalao aur HTTP ko HTTPS par redirect karo (free SSL: Let's Encrypt).",
+ hsts:"Strict-Transport-Security: max-age=31536000; includeSubDomains",
+ csp:"Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'",
+ xframe:"X-Frame-Options: SAMEORIGIN",
+ nosniff:"X-Content-Type-Options: nosniff",
+ referrer:"Referrer-Policy: strict-origin-when-cross-origin",
+ permissions:"Permissions-Policy: camera=(), microphone=(), geolocation=()",
+ coop:"Cross-Origin-Opener-Policy: same-origin\nCross-Origin-Resource-Policy: same-origin",
+ server:"Server header se version hatao (nginx: server_tokens off; / Apache: ServerTokens Prod).",
+ cookie:"Set-Cookie: session=...; Secure; HttpOnly; SameSite=Lax",
+ spf:'DNS TXT: v=spf1 include:_spf.google.com ~all  (apne mail provider ke hisaab se)',
+ dmarc:'DNS TXT _dmarc: v=DMARC1; p=quarantine; rua=mailto:you@yourdomain.com',
+ caa:'DNS CAA: 0 issue "letsencrypt.org"',
+ dnssec:"Domain registrar/DNS panel me DNSSEC ON karo."
+};
+const WHY={
+ https:"HTTPS bina data raste me padha/badla ja sakta hai.",
+ hsts:"Browser ko hamesha HTTPS use karne par majboor karta hai, downgrade attack rukta hai.",
+ csp:"XSS attack ka asar kam karta hai — kaunsi script chalegi ye site decide karti hai.",
+ xframe:"Tumhari site ko dusri site ke frame me chhupa kar click karwana (clickjacking) rukta hai.",
+ nosniff:"Browser file type guess karke galat script chalane se rukta hai.",
+ referrer:"Dusri site ko tumhare page ka pura URL leak hona kam hota hai.",
+ permissions:"Camera/mic/location jaise features band rehte hain jab tak zarurat na ho.",
+ coop:"Dusri sites se page isolate rehta hai, side-channel attacks mushkil hote hain.",
+ server:"Version dikhne se attacker ko purani kamzori dhoondhna asaan hota hai.",
+ cookie:"Secure/HttpOnly/SameSite se session cookie chori aur CSRF mushkil hota hai.",
+ spf:"Koi tumhare domain se nakli email bheje to pakda jata hai.",
+ dmarc:"Nakli email ko reject/quarantine karne ka rule aur report milti hai.",
+ caa:"Sirf chuni hui company hi tumhare domain ka SSL certificate bana sakti hai.",
+ dnssec:"DNS jawab asli hai ya nakli, ye verify hota hai."
+};
+
+async function scan(domain){
+  const out={domain,checks:{},at:new Date().toISOString()};
+  let headers=null,headerErr=false;
+  try{
+    const t=await fetchText("https://api.hackertarget.com/httpheaders/?q="+encodeURIComponent(domain),20000);
+    if(/error|api count exceeded|invalid/i.test(t)&&!/^HTTP\//m.test(t)) headerErr=true;
+    else headers=parseHeaders(t);
+  }catch(e){headerErr=true;}
+  const [txt,dmarc,caa,aRec]=await Promise.all([
+    dns(domain,"TXT"),dns("_dmarc."+domain,"TXT"),dns(domain,"CAA"),dns(domain,"A")
+  ]);
+  const H=headers?headers.h:{};
+  const has=k=>Object.prototype.hasOwnProperty.call(H,k);
+  function set(id,st,val){out.checks[id]={status:st,value:val||""};}
+  if(headerErr||!headers){
+    ["https","hsts","csp","xframe","nosniff","referrer","permissions","coop","server","cookie"].forEach(id=>set(id,"unknown","Header API limit / network — pata nahi chala"));
+  }else{
+    set("https",/^HTTP\/[\d.]+ (200|30\d|40\d)/.test(headers.status)?"pass":"warn",headers.status);
+    if(has("strict-transport-security")){
+      const m=/max-age=(\d+)/.exec(H["strict-transport-security"]);
+      set("hsts",m&&+m[1]>=15768000?"pass":"warn",H["strict-transport-security"]);
+    }else set("hsts","fail","Header missing");
+    if(has("content-security-policy")){
+      const v=H["content-security-policy"];
+      set("csp",/unsafe-inline|unsafe-eval/.test(v)?"warn":"pass",v.slice(0,160));
+    }else set("csp","fail","Header missing");
+    const xf=(H["x-frame-options"]||"").toUpperCase();
+    const cspFA=/frame-ancestors/.test(H["content-security-policy"]||"");
+    set("xframe",(xf.includes("DENY")||xf.includes("SAMEORIGIN")||cspFA)?"pass":"fail",H["x-frame-options"]||(cspFA?"CSP frame-ancestors":"Header missing"));
+    set("nosniff",(H["x-content-type-options"]||"").toLowerCase().includes("nosniff")?"pass":"fail",H["x-content-type-options"]||"Header missing");
+    set("referrer",has("referrer-policy")?"pass":"fail",H["referrer-policy"]||"Header missing");
+    set("permissions",has("permissions-policy")?"pass":"fail",H["permissions-policy"]||"Header missing");
+    const coop=has("cross-origin-opener-policy"),corp=has("cross-origin-resource-policy");
+    set("coop",coop&&corp?"pass":(coop||corp?"warn":"fail"),[H["cross-origin-opener-policy"],H["cross-origin-resource-policy"]].filter(Boolean).join(" | ")||"Dono missing");
+    const srv=H["server"]||"";
+    set("server",/\d+\.\d+/.test(srv)?"fail":"pass",srv||"Server header nahi dikha (achha)");
+    const ck=H["set-cookie"]||"";
+    if(!ck) set("cookie","pass","Koi cookie set nahi hui");
+    else{
+      const ok=/secure/i.test(ck)&&/httponly/i.test(ck)&&/samesite/i.test(ck);
+      const some=/secure|httponly|samesite/i.test(ck);
+      set("cookie",ok?"pass":(some?"warn":"fail"),ck.slice(0,160));
+    }
+  }
+  const spfRec=txtAnswers(txt).find(v=>/^v=spf1/i.test(v));
+  if(!txt) set("spf","unknown","DNS check fail");
+  else if(!spfRec) set("spf","fail","SPF record nahi mila");
+  else set("spf",/\+all/.test(spfRec)?"fail":(/~all|-all/.test(spfRec)?"pass":"warn"),spfRec);
+  const dmRec=txtAnswers(dmarc).find(v=>/^v=DMARC1/i.test(v));
+  if(!dmarc) set("dmarc","unknown","DNS check fail");
+  else if(!dmRec) set("dmarc","fail","DMARC record nahi mila");
+  else set("dmarc",/p=(quarantine|reject)/i.test(dmRec)?"pass":"warn",dmRec);
+  const caaAns=caa&&caa.Answer?caa.Answer:[];
+  if(!caa) set("caa","unknown","DNS check fail");
+  else set("caa",caaAns.length?"pass":"fail",caaAns.length?String(caaAns[0].data):"CAA record nahi mila");
+  if(!aRec) set("dnssec","unknown","DNS check fail");
+  else set("dnssec",aRec.AD?"pass":"fail",aRec.AD?"DNSSEC validated (AD flag)":"DNSSEC validation nahi dikha");
+  // score
+  let got=0,total=0;const cats={};
+  DEFS.forEach(d=>{
+    const c=out.checks[d.id];if(!c||c.status==="unknown")return;
+    total+=d.w;const pts=c.status==="pass"?d.w:(c.status==="warn"?d.w/2:0);got+=pts;
+    cats[d.cat]=cats[d.cat]||{got:0,total:0};cats[d.cat].got+=pts;cats[d.cat].total+=d.w;
+  });
+  out.score=total?Math.round(got/total*100):null;
+  out.partial=total<DEFS.reduce((a,d)=>a+d.w,0);
+  out.cats=cats;
+  out.grade=out.score===null?"?":out.score>=95?"A+":out.score>=85?"A":out.score>=75?"B":out.score>=65?"C":out.score>=50?"D":"F";
+  return out;
+}
+
+async function startScan(){
+  const d1=cleanDomain($("url1").value);
+  const d2=mode==="compare"?cleanDomain($("url2").value):null;
+  $("err").style.display="none";
+  if(!d1||(mode==="compare"&&!d2)){
+    $("err").textContent="Sahi public domain daalo, jaise example.com (localhost/IP nahi chalega).";
+    $("err").style.display="block";return;
+  }
+  $("scanBtn").disabled=true;$("spin").style.display="block";
+  $("spinTxt").textContent=d1+" scan ho raha hai…";
+  try{
+    last=await scan(d1);
+    last2=null;
+    if(mode==="compare"){$("spinTxt").textContent=d2+" scan ho raha hai…";last2=await scan(d2);}
+    render();saveHist(last);if(last2)saveHist(last2);
+  }catch(e){
+    $("err").textContent="Scan fail ho gaya, net check karke dobara try karo.";
+    $("err").style.display="block";
+  }finally{$("scanBtn").disabled=false;$("spin").style.display="none";}
+}
+
+function verdictText(r){
+  if(r.score===null) return "Scan ka data nahi mila (API limit ya net issue). Thodi der me dobara try karo — fake score nahi dikhayenge.";
+  const bad=DEFS.filter(d=>["fail","warn"].includes(r.checks[d.id].status)).length;
+  let v=r.score>=85?"Bahut badhiya security hai.":r.score>=65?"Theek hai, kuch kamiya fix karni hain.":r.score>=50?"Kamiya zyada hain, fix karna zaruri hai.":"Security kamzor hai, turant fix karo.";
+  return v+" "+bad+" check me sudhaar ki jagah hai."+(r.partial?" (Kuch checks pata nahi chale, score sirf hue checks par hai.)":"");
+}
+function render(){
+  const r=last;$("result").style.display="block";
+  $("siteName").textContent=r.domain;
+  $("scoreNum").textContent=r.score===null?"—":r.score;
+  $("gradePill").textContent=r.score===null?"Pata nahi chala":"Grade "+r.grade;
+  $("verdict").textContent=verdictText(r);
+  const arc=$("dialArc");
+  arc.style.stroke=r.score===null?"#64748b":r.score>=75?"#14b8a6":r.score>=50?"#f59e0b":"#f87171";
+  requestAnimationFrame(()=>{arc.style.strokeDashoffset=String(578-578*(r.score||0)/100);});
+  $("catBars").innerHTML=Object.keys(r.cats).map(c=>{
+    const p=Math.round(r.cats[c].got/r.cats[c].total*100);
+    return '<div class="bar"><label><span>'+esc(c)+'</span><span>'+p+'%</span></label><div class="track"><div class="fill" style="width:'+p+'%"></div></div></div>';
+  }).join("");
+  const bad=DEFS.filter(d=>["fail","warn"].includes(r.checks[d.id].status))
+    .sort((a,b)=>b.w-a.w).slice(0,5);
+  $("fixFirst").innerHTML=bad.length?bad.map((d,i)=>
+    '<div class="fix"><div class="n">'+(i+1)+'</div><div><b>'+esc(d.name)+'</b><small>'+esc(WHY[d.id])+'</small></div></div>'
+  ).join(""):'<p style="color:var(--mut)">Koi badi kami nahi mili. 🎉</p>';
+  $("checks").innerHTML=DEFS.map(d=>{
+    const c=r.checks[d.id];
+    const pill={pass:"✅ PASS",fail:"❌ FAIL",warn:"⚠️ KAMI",unknown:"❓ PATA NAHI"}[c.status];
+    const fix=(c.status==="fail"||c.status==="warn")
+      ?'<pre>'+esc(FIX[d.id])+'</pre><button class="btn small ghost copy" onclick="copyText(this)" data-copy="'+esc(FIX[d.id])+'">Fix Copy Karo</button>':"";
+    return '<div class="check '+c.status+'" data-st="'+c.status+'"><div class="top"><b>'+esc(d.name)+'</b><span class="pill '+c.status+'">'+pill+'</span></div>'
+      +'<p>'+esc(WHY[d.id])+'</p><p class="val">'+esc(c.value)+'</p>'+fix+'</div>';
+  }).join("");
+  $("badgePrev").innerHTML=badgeSVG(r);
+  if(last2){
+    $("comparePanel").style.display="block";
+    const win=last.score===last2.score?"Dono barabar hain.":(last.score>last2.score?last.domain:last2.domain)+" zyada secure hai ("+Math.abs(last.score-last2.score)+" point aage).";
+    $("compareBody").innerHTML='<p style="font-size:17px;line-height:1.7"><b>'+esc(last.domain)+'</b> — '+last.score+'/100 (Grade '+last.grade+')<br><b>'+esc(last2.domain)+'</b> — '+last2.score+'/100 (Grade '+last2.grade+')<br><span style="color:var(--teal2);font-weight:700">🏆 '+esc(win)+'</span></p>';
+  }else $("comparePanel").style.display="none";
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function filterChecks(kind,btn){
+  document.querySelectorAll("#checks .check").forEach(el=>{
+    const st=el.dataset.st;
+    el.style.display=(kind==="all"||(kind==="bad"&&(st==="fail"||st==="warn"))||(kind==="pass"&&st==="pass"))?"":"none";
+  });
+}
+function badgeSVG(r){
+  const col=r.score===null?"#64748b":r.score>=75?"#0d9488":r.score>=50?"#d97706":"#dc2626";
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="84" viewBox="0 0 300 84">'
+  +'<rect width="300" height="84" rx="14" fill="#071426"/><rect width="300" height="84" rx="14" fill="none" stroke="'+col+'" stroke-width="2"/>'
+  +'<path d="M34 14 52 21v14c0 12-8 18-18 22C24 53 16 47 16 35V21z" fill="'+col+'"/><path d="M26 35l6 6 11-12" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  +'<text x="66" y="36" font-family="Arial" font-size="15" font-weight="bold" fill="#e8f1fb">Security Score '+r.score+'/100 · '+r.grade+'</text>'
+  +'<text x="66" y="58" font-family="Arial" font-size="12" fill="#9db4cf">'+esc(r.domain)+' · ShieldScore Verified</text></svg>';
+}
+function downloadBadge(kind){
+  if(!last)return;
+  const svg=badgeSVG(last);
+  if(kind==="svg"){dl(new Blob([svg],{type:"image/svg+xml"}),"shieldscore-badge.svg");return;}
+  const img=new Image();
+  img.onload=()=>{const cv=document.createElement("canvas");cv.width=600;cv.height=168;const x=cv.getContext("2d");x.scale(2,2);x.drawImage(img,0,0);cv.toBlob(b=>dl(b,"shieldscore-badge.png"));};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+async function copyText(btn){try{await navigator.clipboard.writeText(btn.dataset.copy);btn.textContent="✅ Copy ho gaya";setTimeout(()=>btn.textContent="Fix Copy Karo",1600);}catch(e){}}
+function summaryText(){
+  if(!last)return "";
+  const bad=DEFS.filter(d=>["fail","warn"].includes(last.checks[d.id].status)).map(d=>d.name);
+  return "🛡️ ShieldScore: "+last.domain+" — "+last.score+"/100 (Grade "+last.grade+")"+(bad.length?"\nKamiya: "+bad.join(", "):"\nKoi badi kami nahi.");
+}
+async function copySummary(){try{await navigator.clipboard.writeText(summaryText());alert("Summary copy ho gaya ✅");}catch(e){}}
+function shareWA(){window.open("https://wa.me/?text="+encodeURIComponent(summaryText()),"_blank");}
+async function copyEmbed(){
+  if(!last)return;
+  const code='<a href="#" title="ShieldScore '+last.score+'/100">'+badgeSVG(last)+"</a>";
+  try{await navigator.clipboard.writeText(code);alert("Embed code copy ho gaya ✅");}catch(e){}
+}
+function saveHist(r){
+  try{
+    let h=JSON.parse(localStorage.getItem("shieldscore_hist")||"[]");
+    h=h.filter(x=>x.domain!==r.domain);h.unshift({domain:r.domain,score:r.score,grade:r.grade});
+    localStorage.setItem("shieldscore_hist",JSON.stringify(h.slice(0,8)));renderHist();
+  }catch(e){}
+}
+function renderHist(){
+  try{
+    const h=JSON.parse(localStorage.getItem("shieldscore_hist")||"[]");
+    if(!h.length)return;
+    $("histPanel").style.display="block";
+    $("hist").innerHTML=h.map(x=>'<button onclick="trySite(\''+esc(x.domain)+'\')">'+esc(x.domain)+' · '+x.score+' ('+esc(x.grade)+')</button>').join("");
+  }catch(e){}
+}
+$("url1").addEventListener("keydown",e=>{if(e.key==="Enter")startScan();});
+$("url2").addEventListener("keydown",e=>{if(e.key==="Enter")startScan();});
+renderHist();
+const qSite=new URLSearchParams(location.search).get("site");
+if(qSite){$("url1").value=qSite;startScan();}
+</script>
+</body>
+</html>
